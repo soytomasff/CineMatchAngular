@@ -1,0 +1,194 @@
+<div class="netflix">
+
+  <!-- MENÚ LATERAL -->
+  <aside class="sidebar">
+    <div class="logo">N</div>
+
+    <span title="Buscar">⌕</span>
+    <span title="Inicio" (click)="cargarInicio()">⌂</span>
+    <span title="Películas" (click)="cargarInicio()">▣</span>
+    <span title="Lista">☰</span>
+    <span title="Más">＋</span>
+  </aside>
+
+  <!-- CARGANDO -->
+  <div *ngIf="cargando" class="loading">
+    Cargando películas...
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="contenido" *ngIf="!cargando">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <h2>CineMatch</h2>
+
+      <div class="buscador">
+        <input
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Buscar película..."
+          [(ngModel)]="busqueda"
+          (keyup.enter)="buscarPeliculas()">
+
+        <button (click)="buscarPeliculas()">
+          Buscar
+        </button>
+      </div>
+    </header>
+
+    <!-- HERO PRINCIPAL -->
+    <section
+      class="hero"
+      *ngIf="peliculaSeleccionada"
+      [style.background-image]="'url(' + peliculaSeleccionada.poster + ')'">
+
+      <div class="hero-info">
+        <div class="marca">N PELÍCULA</div>
+
+        <h1>{{ peliculaSeleccionada.titulo }}</h1>
+
+        <div class="meta">
+          <span>{{ peliculaSeleccionada.anio }}</span>
+          <span>⭐ {{ peliculaSeleccionada.rating }}</span>
+          <span>{{ peliculaSeleccionada.generos }}</span>
+        </div>
+
+        <p>{{ peliculaSeleccionada.descripcion }}</p>
+
+        <div class="botones">
+          <button class="btn-play" (click)="reproducir()">
+            ▶ Reproducir
+          </button>
+
+          <button class="btn-info" (click)="abrirModal(peliculaSeleccionada)">
+            ⓘ Más información
+          </button>
+
+          <button class="btn-similar" (click)="mostrarSimilares(peliculaSeleccionada)">
+            ★ Ver similares
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIN RESULTADOS -->
+    <section
+      class="sin-resultados"
+      *ngIf="!peliculaSeleccionada || secciones.length === 0">
+
+      No se encontraron películas.
+    </section>
+
+    <!-- CARRUSELES -->
+    <section
+      class="fila"
+      *ngFor="let seccion of secciones">
+
+      <div class="fila-cabecera">
+        <h2>{{ seccion.titulo }}</h2>
+
+        <div class="flechas">
+          <button type="button" (click)="moverCarrusel(carrusel, -1)">
+            ‹
+          </button>
+
+          <button type="button" (click)="moverCarrusel(carrusel, 1)">
+            ›
+          </button>
+        </div>
+      </div>
+
+      <div class="carrusel" #carrusel>
+        <div
+          class="poster"
+          *ngFor="let peli of seccion.peliculas"
+          (click)="seleccionarPelicula(peli)">
+
+          <img
+            [src]="peli.poster"
+            [alt]="peli.titulo">
+
+          <div class="poster-info">
+            <h3>{{ peli.titulo }}</h3>
+
+            <div class="poster-meta">
+              <span>{{ peli.anio }}</span>
+              <span>⭐ {{ peli.rating }}</span>
+            </div>
+
+            <div class="acciones-card" (click)="$event.stopPropagation()">
+              <button type="button" (click)="abrirModal(peli)">
+                Info
+              </button>
+
+              <button type="button" (click)="mostrarSimilares(peli)">
+                Similares
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL -->
+  <div
+    class="modal-fondo"
+    *ngIf="modalVisible && peliculaSeleccionada">
+
+    <div class="modal">
+
+      <button
+        type="button"
+        class="cerrar"
+        (click)="cerrarModal()">
+        ×
+      </button>
+
+      <img
+        [src]="peliculaSeleccionada.poster"
+        [alt]="peliculaSeleccionada.titulo">
+
+      <div class="modal-info">
+        <h2>{{ peliculaSeleccionada.titulo }}</h2>
+
+        <p class="modal-meta">
+          {{ peliculaSeleccionada.anio }}
+          |
+          ⭐ {{ peliculaSeleccionada.rating }}
+          |
+          Popularidad: {{ peliculaSeleccionada.popularidad }}
+        </p>
+
+        <p>{{ peliculaSeleccionada.descripcion }}</p>
+
+        <p>
+          <strong>Géneros:</strong>
+          {{ peliculaSeleccionada.generos }}
+        </p>
+
+        <div class="modal-botones">
+          <button
+            type="button"
+            class="btn-play"
+            (click)="reproducir()">
+            ▶ Ver tráiler
+          </button>
+
+          <button
+            type="button"
+            class="btn-similar"
+            (click)="mostrarSimilares(peliculaSeleccionada); cerrarModal()">
+            ★ Similares
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

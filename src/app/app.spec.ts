@@ -1,23 +1,20 @@
-import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
+@Injectable({
+  providedIn: 'root'
+})
+export class Recomendador {
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+  private baseURL = 'http://127.0.0.1:8000'; // URL de tu backend FastAPI
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, CineMatchAngular');
-  });
-});
+  constructor(private http: HttpClient) { }
+
+  getRecomendaciones(gustos: string[]): Observable<any> {
+    const body = {
+      "gustos": gustos
+    };
+    return this.http.post(`${this.baseURL}/recomendar`, body);
+  }
+}

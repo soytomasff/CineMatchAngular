@@ -1,0 +1,9 @@
+<div *ngIf="cargando">Cargando recomendaciones...</div>
+
+<div class="grid">
+  <div class="card" *ngFor="let peli of peliculas">
+    <img [src]="peli.poster" alt="{{peli.titulo}}" />
+    <h3>{{peli.titulo}} ({{peli.anio}})</h3>
+    <p>{{peli.descripcion}}</p>
+  </div>
+</div>
